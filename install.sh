@@ -60,6 +60,14 @@ say "Wiederherstellung für Benutzer $USER_NAME (Home: $HOME_DIR)"
 ##############################################################################
 if (( ! SKIP_PACKAGES )); then
   say "Installiere offizielle Pakete …"
+  # pacman.conf früh übernehmen, damit multilib (steam, lib32-*) auf einer frischen Installation verfügbar ist
+  if ! grep -qE '^\[multilib\]' /etc/pacman.conf 2>/dev/null; then
+    note "multilib ist nicht aktiviert – übernehme pacman.conf + mirrorlist aus dem Repo …"
+    [[ -e /etc/pacman.conf ]] && sudo cp -a /etc/pacman.conf "/etc/pacman.conf.bak-$TS"
+    sudo install -D -m 644 "$REPO_DIR/system/etc/pacman.conf" /etc/pacman.conf
+    sudo install -D -m 644 "$REPO_DIR/system/etc/pacman.d/mirrorlist" /etc/pacman.d/mirrorlist
+    sudo pacman -Sy --noconfirm
+  fi
   command -v rsync >/dev/null 2>&1 || sudo pacman -S --needed --noconfirm rsync
   mapfile -t pkgs < <(grep -vE '^\s*(#|$)' "$REPO_DIR/packages/explicit-native.txt")
   note "${#pkgs[@]} explizite native Pakete"
@@ -96,6 +104,24 @@ if [[ "$HOME_DIR" != "/home/rene" ]]; then
     while IFS= read -r f; do sed -i "s|/home/rene|$HOME_DIR|g" "$f"; done
 fi
 
+# XDG-User-Ordner aus ~/.config/user-dirs.dirs anlegen (z. B. Schreibtisch, Downloads, Dokumente)
+if [[ -f "$HOME_DIR/.config/user-dirs.dirs" ]]; then
+  while IFS= read -r line; do
+    case "$line" in
+      XDG_*_DIR=*)
+        dir="${line#*=}"
+        dir="${dir%\"}"
+        dir="${dir#\"}"
+        dir="${dir/\$HOME/$HOME_DIR}"
+        if [[ -n "$dir" && "$dir" != "$HOME_DIR" ]]; then
+          mkdir -p "$dir"
+        fi
+        ;;
+    esac
+  done < "$HOME_DIR/.config/user-dirs.dirs"
+  command -v xdg-user-dirs-update >/dev/null 2>&1 && xdg-user-dirs-update >/dev/null 2>&1 || true
+fi
+
 # Noctalia-Schlüssel für dateibasierten Storage neu erzeugen (kein Secret im Repo)
 if [[ ! -f "$HOME_DIR/.local/share/noctalia/storage.key" ]]; then
   mkdir -p "$HOME_DIR/.local/share/noctalia"
@@ -112,7 +138,10 @@ if (( ! SKIP_SYSTEM )); then
 
   backup_file() {
     local dest="$1"
-    [[ -e "$dest" ]] && sudo cp -a "$dest" "$dest.bak-$TS"
+    if [[ -e "$dest" ]]; then
+      sudo cp -a "$dest" "$dest.bak-$TS"
+    fi
+    return 0
   }
 
   install_cfg() {
@@ -141,13 +170,13 @@ if (( ! SKIP_SYSTEM )); then
   sudo visudo -c
 
   # systemd-boot loader.conf
-  if [[ -d /boot/loader ]]; then
+  if sudo test -d /boot/loader; then
     backup_file /boot/loader/loader.conf
     sudo install -D -m 644 "$REPO_DIR/system/boot/loader/loader.conf" /boot/loader/loader.conf
   fi
 
   # Kernel-Parameter an alle vorhandenen Boot-Einträge anhängen (root=/cryptdevice= bleibt erhalten)
-  if [[ -d /boot/loader/entries ]]; then
+  if sudo test -d /boot/loader/entries; then
     while IFS= read -r entry; do
       [[ -n "$entry" ]] || continue
       tmp=$(mktemp)
@@ -185,26 +214,40 @@ PY
 
   # Datenplatten anhand der Labels finden und in fstab eintragen
   add_data_mount() {
-    local label="$1" mount="$2" uuid
-    uuid="$(sudo blkid -L "$label" -s UUID -o value 2>/dev/null || true)"
-    if [[ -z "$uuid" ]]; then
-      note "Datenträger mit Label '$label' nicht gefunden – /mnt/$label später manuell in /etc/fstab eintragen."
+    local label="$1" mount="$2" dev uuid fstype opts
+    dev="$(sudo blkid -L "$label" 2>/dev/null || true)"
+    if [[ -z "$dev" ]]; then
+      note "Datenträger mit Label '$label' nicht gefunden – $mount später manuell in /etc/fstab eintragen."
       return 0
     fi
-    if ! grep -q "$uuid" /etc/fstab; then
+    uuid="$(sudo blkid -s UUID -o value "$dev" 2>/dev/null || true)"
+    fstype="$(sudo blkid -s TYPE -o value "$dev" 2>/dev/null || true)"
+    if [[ -z "$uuid" || -z "$fstype" ]]; then
+      note "UUID/Dateisystem für '$label' ($dev) nicht ermittelbar – bitte manuell in /etc/fstab eintragen."
+      return 0
+    fi
+    if ! grep -q "UUID=$uuid" /etc/fstab; then
       backup_file /etc/fstab
       sudo mkdir -p "$mount"
-      printf 'UUID=%s\t%s\txfs\trw,noatime,logbufs=8,logbsize=32k,noquota,nofail,x-systemd.device-timeout=10s\t0 0\n' \
-        "$uuid" "$mount" | sudo tee -a /etc/fstab >/dev/null
-      note "fstab-Eintrag ergänzt: $mount ($uuid)"
+      case "$fstype" in
+        xfs)
+          opts="rw,noatime,logbufs=8,logbsize=32k,noquota,nofail,x-systemd.device-timeout=10s" ;;
+        ntfs)
+          fstype="ntfs3"
+          opts="rw,noatime,uid=$(id -u),gid=$(id -g),nofail,x-systemd.device-timeout=10s" ;;
+        *)
+          opts="rw,noatime,nofail,x-systemd.device-timeout=10s" ;;
+      esac
+      printf 'UUID=%s\t%s\t%s\t%s\t0 0\n' "$uuid" "$mount" "$fstype" "$opts" | sudo tee -a /etc/fstab >/dev/null
+      note "fstab-Eintrag ergänzt: $mount ($uuid, $fstype)"
     fi
   }
-  add_data_mount Spiele /mnt/Spiele
-  add_data_mount Daten  /mnt/Daten
+  add_data_mount Spiele /mnt/spiele
+  add_data_mount Daten  /mnt/daten
 
   # Dienste
   sudo systemctl daemon-reload
-  for unit in lactd.service rtkit-daemon.service scx_loader.service paccache.timer fstrim.timer; do
+  for unit in NetworkManager.service lactd.service rtkit-daemon.service scx_loader.service paccache.timer fstrim.timer; do
     sudo systemctl enable --now "$unit" 2>/dev/null || sudo systemctl enable "$unit" 2>/dev/null || true
   done
   sudo systemctl disable NetworkManager-wait-online.service >/dev/null 2>&1 || true
@@ -284,8 +327,9 @@ Noch manuell / nach Neustart:
      Anleitung in README.md (Abschnitt „AUR-Pakete“).
   4. OpenCode browse installieren:
      curl -fsSL https://opencode.ai/browse/install | bash
-  5. Chrome-/Steam-/Waydroid-Play-Store-Logins; Steam-Library /mnt/Spiele/SteamLibrary.
+  5. Chrome-/Steam-/Waydroid-Play-Store-Logins; Steam-Library /mnt/spiele/SteamLibrary.
   6. Noctalia-Plugin-API-Key und ggf. Standort in Noctalia neu eintragen.
   7. Wallpapers nach ~/Bilder/Wallpapers kopieren (nicht im Repo, ~1,3 GB).
   8. Waydroid: einmal starten, dann wie oben Icons refreshen.
+  9. GitHub: gh auth login; github-mcp-server nach ~/.local/bin installieren (siehe README).
 EOF

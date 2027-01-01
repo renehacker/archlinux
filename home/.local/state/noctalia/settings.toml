@@ -128,6 +128,10 @@ enabled = [ "zumik3-del/opencode-go-usage", "fel/radio" ]
 launch_apps_as_systemd_services = true
 polkit_agent = true
 
+[storage]
+key_file = "/home/rene/.local/share/noctalia/storage.key"
+key_source = "file"
+
 [theme]
 custom_palette = "noctalia-wallpaper-ts"
 shell_mode = "dark"
@@ -140,16 +144,16 @@ source = "wallpaper"
 directory = "/home/rene/Bilder/Wallpapers"
 
     [wallpaper.default]
-    path = "/home/rene/Bilder/Wallpapers/0300.jpg"
+    path = "/home/rene/Bilder/Wallpapers/0201.jpg"
 
     [wallpaper.last]
-    path = "/home/rene/Bilder/Wallpapers/0300.jpg"
+    path = "/home/rene/Bilder/Wallpapers/0201.jpg"
 
     [wallpaper.monitors.DP-1]
-    path = "/home/rene/Bilder/Wallpapers/0300.jpg"
+    path = "/home/rene/Bilder/Wallpapers/0201.jpg"
 
     [wallpaper.monitors.DP-3]
-    path = "/home/rene/Bilder/Wallpapers/0300.jpg"
+    path = "/home/rene/Bilder/Wallpapers/0201.jpg"
 
 [widget.bar]
 type = "zumik3-del/opencode-go-usage:bar"
@@ -168,7 +172,3 @@ type = "fel/radio:radio"
 
 [widget.sysmon]
 stat = "gpu_temp"
-
-[storage]
-key_source = "file"
-key_file = "/home/rene/.local/share/noctalia/storage.key"

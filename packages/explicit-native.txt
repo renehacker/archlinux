@@ -1,3 +1,4 @@
+alsa-utils
 amd-ucode
 base
 base-devel
@@ -5,6 +6,7 @@ bash-completion
 efibootmgr
 gedit
 git
+github-cli
 gst-plugin-pipewire
 hyprland
 kitty
@@ -12,12 +14,12 @@ lact
 lib32-mesa
 lib32-vulkan-radeon
 libpulse
-linux-firmware-amd
-linux-firmware-amdgpu
-linux-firmware-realtek
+linux-firmware
 linux-zen
+mesa-utils
 mkinitcpio
 mpv
+nano
 nautilus
 networkmanager
 noctalia
@@ -31,9 +33,11 @@ pipewire-alsa
 pipewire-jack
 pipewire-pulse
 python-pillow
+rsync
 rtkit
 scx-scheds
 scx-tools
+smartmontools
 steam
 sudo
 ttf-dejavu

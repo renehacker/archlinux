@@ -30,6 +30,7 @@ cp -a ~/.config/kitty/kitty.conf home/.config/kitty/
 cp -a ~/.config/kitty/themes/noctalia.conf home/.config/kitty/themes/ 2>/dev/null || true
 cp -a ~/.config/gedit/accels home/.config/gedit/
 cp -a ~/.config/mimeapps.list ~/.config/user-dirs.dirs home/.config/
+cp -a ~/.config/user-dirs.locale home/.config/ 2>/dev/null || true
 cp -a ~/.local/bin/waydroid-ctl ~/.local/bin/waydroid-icons-sync ~/.local/bin/steam-workspace.py home/.local/bin/
 chmod +x home/.local/bin/waydroid-ctl home/.local/bin/waydroid-icons-sync home/.local/bin/steam-workspace.py
 

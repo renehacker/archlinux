@@ -5,7 +5,7 @@ Persönlicher Wiederherstellungspunkt meines Arch-Linux-Systems (Stand: 01.01.20
 - **CPU:** AMD Ryzen 7 5700X3D (8C/16T, Zen 3)
 - **GPU:** AMD Radeon RX 7900 XT (RDNA 3, 20 GB, RADV, 10-bit)
 - **RAM:** 32 GB
-- **Storage:** WD Blue SN570 500 GB (Root/Boot, XFS), Crucial P1 1 TB (`/mnt/Spiele`, XFS), Samsung 860 EVO 1 TB (`/mnt/Daten`, XFS)
+- **Storage:** WD Blue SN570 500 GB (Root/Boot, XFS), Crucial P1 1 TB (`/mnt/spiele`, XFS), Samsung 860 EVO 1 TB (`/mnt/daten`, XFS)
 - **Monitore:** AOC Q27G2G4 links (DP-3, 2560x1440@143,91 Hz), BenQ EX3210R rechts (DP-1, 2560x1440@144,01 Hz), kein VRR
 - **Audio:** HDMI/DP am BenQ, Realtek ALC1200A; Corsair H100i Platinum (USB)
 - **Netzwerk:** Realtek RTL8111H Ethernet; kein WLAN/Bluetooth
@@ -27,7 +27,7 @@ Persönlicher Wiederherstellungspunkt meines Arch-Linux-Systems (Stand: 01.01.20
 - `system/` – Systemdateien:
   - `/etc`: `pacman.conf`, `makepkg.conf`, `pacman.d/mirrorlist`, `sysctl.d/99-performance.conf`, `udev/rules.d/60-ioschedulers.rules`, `modules-load.d/bbr.conf`, `systemd/zram-generator.conf`, `systemd/journald.conf.d/20-size.conf`, `systemd/system/getty@tty1.service.d/autologin.conf`, `sudoers.d/90-passwordless-rene`, `scx_loader.toml`, `lact/config.yaml`, `locale.conf`, `vconsole.conf`, `hostname`, `mkinitcpio.conf`, `NetworkManager/NetworkManager.conf`
   - `boot/`: `loader.conf`, Kernel-Parameterliste, Boot-Eintrag als Referenz
-  - `fstab.reference`: nur Referenz – das Skript trägt nur die Datenplatten (`/mnt/Spiele`, `/mnt/Daten`) automatisch anhand der Labels ein, Root/Boot bleiben unangetastet
+  - `fstab.reference`: nur Referenz – das Skript trägt nur die Datenplatten (`/mnt/spiele`, `/mnt/daten`) automatisch anhand der Labels ein, Root/Boot bleiben unangetastet
 - `waydroid/` – `waydroid.cfg` + `wayland_keyboard.kl`
 - `packages/` – `explicit-native.txt` (offizielle Repos), `explicit-foreign.txt` (`google-chrome`, `paru`)
 
@@ -36,10 +36,12 @@ Persönlicher Wiederherstellungspunkt meines Arch-Linux-Systems (Stand: 01.01.20
 - Secrets: SSH-Keys, `~/.config/opencode/service.json`, Chrome-/Steam-Profile, Passwörter, Cookies, Tokens
 - Noctalia-API-Key (in `settings.toml` geleert) und Noctalia-Storage-Key (wird beim Restore neu erzeugt)
 - Waydroid-Images und -App-Daten (`/var/lib/waydroid/images`, `~/.local/share/waydroid`) – werden vom Skript neu geladen (ca. 1,8 GB), Play-Store-Login manuell
-- Steam-Spiele / Steam-Library (`/mnt/Spiele/SteamLibrary`), `~/.local/share/Steam`
-- Wallpapers (`~/Bilder/Wallpapers`, ca. 1,3 GB) – aus Backup auf `/mnt/Daten` kopieren
+- Steam-Spiele / Steam-Library (`/mnt/spiele/SteamLibrary`), `~/.local/share/Steam`
+- Wallpapers (`~/Bilder/Wallpapers`, ca. 1,3 GB) – aus Backup auf `/mnt/daten` kopieren
 - MacOS-Like-Repository und generierte Icon-Themes (werden beim Restore vom gepinnten Commit `meta/macos-like.commit` gebaut)
 - `browse`-Binary (`~/.local/bin/browse`) – per `curl -fsSL https://opencode.ai/browse/install | bash` neu installieren
+- `github-mcp-server`-Binary (`~/.local/bin/github-mcp-server`) – per GitHub-Release nachinstallieren (siehe „Nach dem Restore manuell“)
+- GitHub-CLI-Login (`~/.config/gh`) – per `gh auth login` neu anmelden
 - alte Backups (`*.bak-*`), Caches, Logs
 
 ## Voraussetzungen
@@ -63,9 +65,9 @@ reboot
 ```
 
 Das Skript:
-1. installiert die offiziellen Pakete aus `packages/explicit-native.txt` (AUR-Pakete nur mit `--with-aur` und vorhandenem `paru`)
-2. kopiert `home/` nach `$HOME`, setzt Skripte ausführbar und erzeugt einen neuen Noctalia-Storage-Key
-3. kopiert die Systemdateien mit `.bak-<Zeitstempel>`-Backups, passt Benutzername in Autologin/Sudoers an, ergänzt Kernel-Parameter in den vorhandenen systemd-boot-Einträgen, trägt `/mnt/Spiele`/`/mnt/Daten` in `/etc/fstab` ein, aktiviert Dienste und wendet sysctl/udev an
+1. aktiviert bei Bedarf `multilib` (`pacman.conf`/`mirrorlist` aus dem Repo) und installiert die offiziellen Pakete aus `packages/explicit-native.txt` (AUR-Pakete nur mit `--with-aur` und vorhandenem `paru`)
+2. kopiert `home/` nach `$HOME`, setzt Skripte ausführbar, legt die XDG-User-Ordner nach `user-dirs.dirs` an und erzeugt einen neuen Noctalia-Storage-Key
+3. kopiert die Systemdateien mit `.bak-<Zeitstempel>`-Backups, passt Benutzername in Autologin/Sudoers an, ergänzt Kernel-Parameter in den vorhandenen systemd-boot-Einträgen, trägt `/mnt/spiele`/`/mnt/daten` in `/etc/fstab` ein, aktiviert Dienste (inkl. NetworkManager) und wendet sysctl/udev an
 4. installiert MacOS-Like-Light vom gepinnten Commit und setzt Icon-/Cursor-Theme
 5. initialisiert Waydroid (Images per OTA-Download), kopiert `waydroid.cfg` + Tastaturlayout und deaktiviert den Container-Dienst (Start bei Bedarf per `SUPER+W`)
 
@@ -87,10 +89,16 @@ Optionen: `--skip-packages`, `--skip-system`, `--skip-icons`, `--skip-waydroid`,
    paru -S google-chrome
    ```
 3. **browse** installieren: `curl -fsSL https://opencode.ai/browse/install | bash`
-4. **Logins:** Chrome, Steam (Library `/mnt/Spiele/SteamLibrary`), Noctalia-Plugin-API-Key, Waydroid Play Store (ggf. Android-ID auf google.com/android/uncertified registrieren)
-5. **Wallpapers** nach `~/Bilder/Wallpapers` kopieren (z. B. von `/mnt/Daten/Wallpapers`)
+4. **Logins:** Chrome, Steam (Library `/mnt/spiele/SteamLibrary`), Noctalia-Plugin-API-Key, Waydroid Play Store (ggf. Android-ID auf google.com/android/uncertified registrieren)
+5. **Wallpapers** nach `~/Bilder/Wallpapers` kopieren (z. B. von `/mnt/daten/Wallpapers`)
 6. **Noctalia:** Einstellungen prüfen (Wallpaper-Pfad, Standort, Plugin-Key); Lockscreen wird nicht benötigt; Secret-Service-Keyring ist bewusst nicht installiert
 7. **Waydroid:** einmal `SUPER+W` starten; danach Icons refreshen (siehe oben); `sudo waydroid shell settings put global private_dns_mode off`
+8. **GitHub CLI + MCP:** `gh auth login` (Browser-Login) und den GitHub-MCP-Server nach `~/.local/bin/github-mcp-server` holen:
+   ```bash
+   curl -fsSL https://github.com/github/github-mcp-server/releases/latest/download/github-mcp-server_Linux_x86_64.tar.gz \
+     | tar -xz -O github-mcp-server > ~/.local/bin/github-mcp-server
+   chmod +x ~/.local/bin/github-mcp-server
+   ```
 
 ## Snapshot aktualisieren
 
