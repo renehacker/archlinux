@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+LOCKFILE="${XDG_RUNTIME_DIR:-/tmp}/waydroid-ctl.lock"
+
+notify() {
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send -a "Waydroid" "Waydroid" "$1" 9>&- || true
+  fi
+}
+
+waydroid_window() {
+  command -v hyprctl >/dev/null 2>&1 &&
+    hyprctl clients 2>/dev/null | grep -qE '^\s*class:\s*Waydroid$'
+}
+
+ui_running() {
+  pgrep -f '/usr/bin/waydroid show-full-ui$' >/dev/null 2>&1
+}
+
+container_active() {
+  systemctl is-active --quiet waydroid-container.service
+}
+
+cmd_start() {
+  exec 9>"$LOCKFILE"
+  if ! flock -n 9; then
+    exit 0
+  fi
+
+  # Waydroid is already open: just bring its window to the front.
+  if waydroid_window; then
+    hyprctl dispatch "hl.dsp.focus({ window = 'class:^Waydroid$' })" >/dev/null 2>&1 || true
+    exit 0
+  fi
+
+  # The UI is still starting: don't spawn a second window.
+  if ui_running; then
+    exit 0
+  fi
+
+  notify "Starte Container und UI …"
+
+  if ! container_active; then
+    if ! sudo -n systemctl start waydroid-container.service; then
+      notify "Waydroid-Start fehlgeschlagen."
+      exit 1
+    fi
+  fi
+
+  # UI als eigenen systemd-User-Scope über UWSM starten (nicht im Compositor-
+  # oder Aufrufer-Cgroup). uwsm-app wartet bis die App endet -> im Hintergrund
+  # starten. FD 9 wird geschlossen, damit der flock sofort frei bleibt.
+  uwsm-app -- waydroid show-full-ui >/dev/null 2>&1 </dev/null 9>&- &
+  disown || true
+}
+
+cmd_stop() {
+  exec 9>"$LOCKFILE"
+  flock -w 5 9 || true
+
+  local was_active=0
+  if container_active || ui_running; then
+    was_active=1
+  fi
+
+  waydroid session stop >/dev/null 2>&1 || true
+  sudo -n systemctl stop waydroid-container.service >/dev/null 2>&1 || true
+
+  if (( was_active )); then
+    notify "Waydroid und Container gestoppt."
+  fi
+}
+
+case "${1:-}" in
+  start) cmd_start ;;
+  stop) cmd_stop ;;
+  *)
+    echo "Usage: $0 {start|stop}" >&2
+    exit 2
+    ;;
+esac

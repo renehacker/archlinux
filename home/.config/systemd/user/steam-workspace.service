@@ -1,0 +1,13 @@
+[Unit]
+Description=Move Steam game windows (Proton and native) to workspace 5
+PartOf=graphical-session.target
+After=wayland-session-waitenv.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/bin/steam-workspace.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=wayland-session@hyprland.desktop.target

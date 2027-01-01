@@ -1,0 +1,174 @@
+config_version = 20
+
+[bar.default]
+background_opacity = 0.6499999854713678
+border = "primary"
+border_width = 1.0
+center = [ "radio", "bar", "clock", "weather" ]
+compositor_blur = false
+end = [ "tray", "temp", "sysmon", "volume", "notifications", "clipboard", "network", "wallpaper", "session" ]
+hover_highlight = false
+margin_edge = 1
+margin_opposite_edge = 1
+padding = 10
+radius = 0
+shadow = false
+show_tooltip = false
+start = [ "launcher", "workspaces" ]
+widget_spacing = 5
+
+[dock]
+background_opacity = 0.6499999854713678
+border = "primary"
+border_width = 1.0
+compositor_blur = false
+cross_axis_padding = 4
+enabled = true
+icon_size = 34
+inactive_opacity = 0.9999999776482582
+inactive_scale = 1.0
+item_spacing = 4
+magnification = false
+magnification_scale = 1.0
+main_axis_padding = 4
+margin_edge = 2
+margin_ends = 2
+pinned = [
+    "kitty",
+    "google-chrome",
+    "steam",
+    "ai.opencode.desktop",
+    "Waydroid",
+    "io.github.ilya_zlobintsev.LACT",
+    "org.gnome.Nautilus"
+]
+radius = 0
+shadow = false
+show_dots = true
+show_instance_count = false
+
+[location]
+address = "Allerheiligen bei Wildon"
+
+[lockscreen_widgets]
+enabled = false
+schema_version = 2
+widget_order = [ "lockscreen-login-box@DP-1", "lockscreen-login-box@DP-3" ]
+
+    [lockscreen_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 1280.0
+    cy = 1258.0
+    output = "DP-1"
+    placement_height = 1440.0
+    placement_width = 2560.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-3"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 1280.0
+    cy = 1258.0
+    output = "DP-3"
+    placement_height = 1440.0
+    placement_width = 2560.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-3".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+[plugin_settings."zumik3-del/opencode-go-usage"]
+api_key = "" # Secret entfernt – bitte in Noctalia neu eintragen
+
+[plugins]
+enabled = [ "zumik3-del/opencode-go-usage", "fel/radio" ]
+
+[shell]
+launch_apps_as_systemd_services = true
+polkit_agent = true
+
+[theme]
+custom_palette = "noctalia-wallpaper-ts"
+shell_mode = "dark"
+source = "wallpaper"
+
+    [theme.templates]
+    builtin_ids = [ "hyprland", "kitty" ]
+
+[wallpaper]
+directory = "/home/rene/Bilder/Wallpapers"
+
+    [wallpaper.default]
+    path = "/home/rene/Bilder/Wallpapers/0300.jpg"
+
+    [wallpaper.last]
+    path = "/home/rene/Bilder/Wallpapers/0300.jpg"
+
+    [wallpaper.monitors.DP-1]
+    path = "/home/rene/Bilder/Wallpapers/0300.jpg"
+
+    [wallpaper.monitors.DP-3]
+    path = "/home/rene/Bilder/Wallpapers/0300.jpg"
+
+[widget.bar]
+type = "zumik3-del/opencode-go-usage:bar"
+
+[widget.clock]
+anchor = true
+font_weight = 700
+scale = 1.1
+
+[widget.network]
+show_label = false
+
+[widget.radio]
+show_name = false
+type = "fel/radio:radio"
+
+[widget.sysmon]
+stat = "gpu_temp"
+
+[storage]
+key_source = "file"
+key_file = "/home/rene/.local/share/noctalia/storage.key"

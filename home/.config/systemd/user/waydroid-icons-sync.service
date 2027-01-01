@@ -1,0 +1,6 @@
+[Unit]
+Description=Map Waydroid app shortcuts to macOS-like theme icons
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/waydroid-icons-sync

@@ -1,0 +1,93 @@
+# Systeminfo (Snapshot 2027-01-01T17:15:41+01:00)
+Linux archlinux 7.3.11-zen1-2-zen #1 ZEN SMP PREEMPT_DYNAMIC Thu, 24 Dec 2026 20:00:24 +0000 x86_64 GNU/Linux
+
+Architektur:                             x86_64
+CPU Operationsmodus:                     32-bit, 64-bit
+Adressgrößen:                            48 bits physical, 48 bits virtual
+Byte-Reihenfolge:                        Little Endian
+CPU(s):                                  16
+Liste der Online-CPU(s):                 0-15
+Anbieterkennung:                         AuthenticAMD
+Modellname:                              AMD Ryzen 7 5700X3D 8-Core Processor
+Prozessorfamilie:                        25
+Modell:                                  33
+Thread(s) pro Kern:                      2
+Kern(e) pro Sockel:                      8
+Sockel:                                  1
+Stepping:                                2
+Microcode-Version:                       0xa201213
+Übertaktung:                             aktiviert
+Skalierung der CPU(s):                   88%
+Maximale Taktfrequenz der CPU:           4151,3838
+Minimale Taktfrequenz der CPU:           575,1920
+BogoMIPS:                                6000,30
+Markierungen:                            fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpb cat_l3 cdp_l3 hw_pstate ssbd mba ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local user_shstk clzero irperf xsaveerptr rdpru wbnoinvd arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic v_vmsave_vmload vgif v_spec_ctrl umip pku ospke vaes vpclmulqdq rdpid overflow_recov succor smca fsrm debug_swap
+Virtualisierung:                         AMD-V
+L1d Cache:                               256 KiB (8 Instanzen)
+L1i Cache:                               256 KiB (8 Instanzen)
+L2 Cache:                                4 MiB (8 Instanzen)
+L3 Cache:                                96 MiB (1 Instanz)
+NUMA-Knoten:                             1
+NUMA-Knoten0 CPU(s):                     0-15
+Schwachstelle Gather data sampling:      Not affected
+Schwachstelle Ghostwrite:                Not affected
+Schwachstelle Indirect target selection: Not affected
+Schwachstelle Itlb multihit:             Not affected
+Schwachstelle L1tf:                      Not affected
+Schwachstelle Mds:                       Not affected
+Schwachstelle Meltdown:                  Not affected
+Schwachstelle Mmio stale data:           Not affected
+Schwachstelle Old microcode:             Not affected
+Schwachstelle Reg file data sampling:    Not affected
+Schwachstelle Retbleed:                  Not affected
+Schwachstelle Spec rstack overflow:      Vulnerable
+Schwachstelle Spec store bypass:         Vulnerable
+Schwachstelle Spectre v1:                Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers
+Schwachstelle Spectre v2:                Vulnerable; IBPB: disabled; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected
+Schwachstelle Srbds:                     Not affected
+Schwachstelle Tsa:                       Vulnerable
+Schwachstelle Tsx async abort:           Not affected
+Schwachstelle Vmscape:                   Vulnerable
+
+05:00.0 Ethernet controller [0200]: Realtek Semiconductor Co., Ltd. RTL8111/8168/8211/8411 PCI Express Gigabit Ethernet Controller [10ec:8168] (rev 15)
+	Subsystem: ASUSTeK Computer Inc. Onboard RTL8111H Ethernet [1043:8677]
+	Kernel driver in use: r8169
+	Kernel modules: r8169
+06:00.0 Non-Essential Instrumentation [1300]: Advanced Micro Devices, Inc. [AMD] Starship/Matisse Reserved SSP [1022:1485]
+--
+0b:00.0 VGA compatible controller [0300]: Advanced Micro Devices, Inc. [AMD/ATI] Navi 31 [Radeon RX 7900 XT/7900 XTX/7900 GRE/7900M] [1002:744c] (rev cc)
+	Subsystem: Advanced Micro Devices, Inc. [AMD/ATI] Device [1002:1002]
+	Kernel driver in use: amdgpu
+	Kernel modules: amdgpu
+0b:00.1 Audio device [0403]: Advanced Micro Devices, Inc. [AMD/ATI] Navi 31 HDMI/DP Audio [1002:ab30]
+	Subsystem: Advanced Micro Devices, Inc. [AMD/ATI] Navi 31 HDMI/DP Audio [1002:ab30]
+	Kernel driver in use: snd_hda_intel
+	Kernel modules: snd_hda_intel
+0b:00.2 USB controller [0c03]: Advanced Micro Devices, Inc. [AMD/ATI] Navi 31 USB [1002:7446]
+--
+0d:00.4 Audio device [0403]: Advanced Micro Devices, Inc. [AMD] Starship/Matisse HD Audio Controller [1022:1487]
+	Subsystem: ASUSTeK Computer Inc. Device [1043:87bb]
+	Kernel driver in use: snd_hda_intel
+	Kernel modules: snd_hda_intel
+
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 145f:02c9 Trust Trust Keyboard
+Bus 001 Device 003: ID 145f:01ac Trust Trust Gaming Mouse
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 002 Device 002: ID 0951:1666 Kingston Technology DataTraveler 100 G3/G4/SE9 G2/50 Kyson
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 002: ID 1b1c:0c18 Corsair H100i Platinum
+Bus 003 Device 003: ID 0b05:18f3 ASUSTek Computer, Inc. AURA LED Controller
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 005 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 006 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 007 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 008 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+
+Monitore:
+Monitor DP-1 (ID 0):
+	2560x1440@144.00600 at 2560x0
+	description: BNQ BenQ EX3210R ETM2N02278SL0
+Monitor DP-3 (ID 1):
+	2560x1440@143.91200 at 0x0
+	description: AOC Q27G2G4 0x000001C5

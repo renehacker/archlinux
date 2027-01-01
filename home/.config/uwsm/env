@@ -1,0 +1,24 @@
+# ~/.config/uwsm/env
+# Session-weite Umgebungsvariablen für UWSM (werden in die systemd-User-
+# Umgebung exportiert und gelten damit auch für Noctalia und per uwsm-app
+# gestartete Programme).
+#
+# Hyprland-spezifische Variablen (HYPR*, AQ*) gehören stattdessen in
+# ~/.config/uwsm/env-hyprland.
+
+# Cursor
+export XCURSOR_SIZE=24
+export HYPRCURSOR_SIZE=24
+
+# Toolkits: Wayland bevorzugen, X11 als Fallback
+export QT_QPA_PLATFORM="wayland;xcb"
+export GDK_BACKEND="wayland,x11,*"
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+
+# Mesa / AMD (RADV): GL-Dispatch threaded, RADV erzwingen, größerer Shader-Cache
+export mesa_glthread=true
+export AMD_VULKAN_ICD=RADV
+export MESA_SHADER_CACHE_MAX_SIZE=2G
+
+# Cursor-Theme passend zu den MacOS-Like-Icons
+export XCURSOR_THEME=MacOS-Like-Light

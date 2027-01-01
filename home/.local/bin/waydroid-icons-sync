@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Waydroid-App-Shortcuts auf die MacOS-Like-Icon-Tiles umstellen.
+#
+# Waydroid schreibt seine Desktop-Dateien immer wieder mit absoluten Icon-Pfaden
+# (~/.local/share/waydroid/data/icons/<paket>.png) und umgeht damit das
+# Icon-Theme. Dieses Skript stellt die Icon=-Zeilen auf den Paketnamen um und
+# pflegt die passenden macos-like-Overrides (Quelle: Original-PNG), sodass
+# MacOS-Like die Icons als macOS-Kacheln in die Themes einbaut.
+set -euo pipefail
+shopt -s nullglob
+
+apps_dir="$HOME/.local/share/applications"
+icons_dir="$HOME/.local/share/waydroid/data/icons"
+override_file="${XDG_CONFIG_HOME:-$HOME/.config}/macos-like/overrides.conf"
+
+mkdir -p "$(dirname "$override_file")"
+touch "$override_file"
+
+changed_desktop=0
+
+sync_once() {
+    local f base pkg icon_png tmp
+    for f in "$apps_dir"/waydroid.*.desktop; do
+        base="$(basename "$f" .desktop)"
+        pkg="${base#waydroid.}"
+        icon_png="$icons_dir/$pkg.png"
+
+        # 1) Icon=-Pfad in der Desktop-Datei auf den Icon-Namen (Paketname) umstellen
+        tmp="$(mktemp)"
+        sed -E 's|^Icon=.*/data/icons/([^/]+)\.png[[:space:]]*$|Icon=\1|' "$f" > "$tmp"
+        if ! cmp -s "$tmp" "$f"; then
+            cat "$tmp" > "$f"
+            changed_desktop=1
+        fi
+        rm -f "$tmp"
+
+        # 2) Override für macos-like pflegen (Original-Android-Icon als Tile-Quelle)
+        if [ -f "$icon_png" ] && ! grep -qE "^${pkg//./\\.}=" "$override_file"; then
+            printf '%s=%s\n' "$pkg" "$icon_png" >> "$override_file"
+        fi
+    done
+}
+
+# Waydroid schreibt die Desktop-Dateien beim Session-Start in kurzer Folge.
+# Kurz warten, patchen und prüfen, ob währenddessen weitere dazukamen.
+sleep 1
+for _ in 1 2 3 4 5; do
+    sync_once
+    remaining=0
+    for f in "$apps_dir"/waydroid.*.desktop; do
+        if grep -q '^Icon=/' "$f"; then
+            remaining=1
+            break
+        fi
+    done
+    (( remaining )) || break
+    sleep 0.5
+done
+
+if (( changed_desktop )) && command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$apps_dir" >/dev/null 2>&1 || true
+fi

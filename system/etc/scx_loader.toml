@@ -1,0 +1,7 @@
+# scx_loader: sched-ext Scheduler-Konfiguration
+# Doku: https://github.com/sched-ext/scx-loader/blob/main/crates/scx_loader/configuration.md
+default_sched = "scx_lavd"
+default_mode = "Gaming"
+
+[scheds.scx_lavd]
+gaming_mode = ["--performance"]

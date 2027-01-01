@@ -1,0 +1,28 @@
+version: 7
+daemon:
+  log_level: info
+  admin_group: wheel
+  disable_clocks_cleanup: false
+apply_settings_timer: 5
+gpus:
+  1002:744C-1002:1002-0000:0b:00.0:
+    fan_control_enabled: true
+    fan_control_settings:
+      mode: curve
+      static_speed: 0.5
+      temperature_key: edge
+      interval_ms: 500
+      curve:
+        40: 0.4
+        55: 0.5
+        70: 0.79
+        75: 0.9
+        80: 1.0
+      spindown_delay_ms: 5000
+      change_threshold: 2
+    pmfw_options:
+      zero_rpm: false
+    performance_level: auto
+    voltage_offset: -85
+current_profile: null
+auto_switch_profiles: false

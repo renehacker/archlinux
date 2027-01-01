@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Waydroid app shortcuts for icon path changes
+
+[Path]
+PathModified=%h/.local/share/applications
+Unit=waydroid-icons-sync.service
+
+[Install]
+WantedBy=wayland-session@hyprland.desktop.target

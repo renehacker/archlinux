@@ -1,0 +1,7 @@
+# I/O-Scheduler und Read-Ahead nach Gerätetyp
+# NVMe: none (geringster Overhead), SATA-SSD: mq-deadline (bfq ist overhead-lastig)
+# Nur ganze Datenträger (DEVTYPE=disk), nicht Partitionen.
+ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ENV{DEVTYPE}=="disk", ATTR{queue/scheduler}="none"
+ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ENV{DEVTYPE}=="disk", ATTR{queue/read_ahead_kb}="1024"
+ACTION=="add|change", KERNEL=="sd[a-z]", ENV{DEVTYPE}=="disk", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
+ACTION=="add|change", KERNEL=="sd[a-z]", ENV{DEVTYPE}=="disk", ATTR{queue/rotational}=="0", ATTR{queue/read_ahead_kb}="1024"
